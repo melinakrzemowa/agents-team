@@ -1,0 +1,14 @@
+[
+  {
+    "name": "Abyss Game",
+    "repo_name": "mmo-pixel2d-poc",
+    "status": "planning",
+    "requirements": "We have a client that ordered us to create a POC for a MMO game. I am leaving choosing the technology for you. The specs are we need it to be able to run in a browser but with mobile in mind later. We want pixelart style of 2D game. MMO aspect is important, all players are on the same server and it should handle hundreds of people at once at least. The games theme is a postapocalyptic world where there are otherworldly daemons, huge disaster struck that made demons come to earth. It is year 2070 so some of the new tech still exists but it's scarce. There is a lot of magic around, people learned how to harness demons power. However there should be a lot of crafting in the game, fights with weapons and magic (weapons primitive and advanced). Monsters are mostly wild animals and some basic demons.",
+    "plan": "Overview\n- Repo: https://github.com/melinakrzemowa/mmo-pixel2d-poc\n- Project board: MMO Pixel2D POC Roadmap (accessible via the repo Projects area)\n- Goal: Deliver a browser-playable 2D pixel-art MMO Proof-of-Concept (POC) with an authoritative realtime server capable of hundreds of concurrent players, core gameplay (movement, basic combat, crafting), pixel-art placeholders, and a deployment path for scaling.\n\nComplete list of tasks (GitHub issues created)\n- #1 \u2014 Research & Architecture: Tech stack ",
+    "recent_activity": [
+      "Project created",
+      "Resumed project - continue with the next task..."
+    ],
+    "last_updated": "2025-10-21T14:31:02.553503"
+  }
+]

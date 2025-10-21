@@ -1,0 +1,195 @@
+pm_initial_planning:
+  description: >
+    Receive the project requirements from the user: {user_requirements}
+
+    Break down the requirements into specific, actionable tasks. Create a GitHub project
+    if one doesn't exist. Create GitHub project cards for each task with clear descriptions,
+    acceptance criteria, and appropriate labels (e.g., feature, bug, enhancement).
+
+    Determine task priorities and dependencies. Assign initial tasks to developers.
+
+    Ask clarifying questions if requirements are unclear, but proceed with reasonable
+    assumptions for things that don't block progress.
+  expected_output: >
+    A structured project plan with:
+    - GitHub project created and populated with task cards
+    - Clear task descriptions with acceptance criteria
+    - Task priorities and assignments
+    - List of any blocking questions that need user clarification
+    - Initial sprint plan
+  agent: pm_agent
+
+feature_implementation:
+  description: >
+    Implement the following feature: {feature_description}
+
+    Repository: {repo_name}
+    Task card: {task_card_url}
+
+    Steps to follow:
+    1. Clone or pull the latest code from the repository
+    2. Create a feature branch following naming convention: feature/{task-id}-{brief-description}
+    3. Implement the feature according to specifications
+    4. Write clean, well-documented code
+    5. Make atomic commits with clear commit messages
+    6. Push the branch to GitHub
+    7. Create a pull request with:
+       - Clear title and description
+       - Reference to the task card
+       - Explanation of changes made
+       - Any notes for reviewers
+    8. Link the PR to the task card
+
+    If you encounter issues or need clarification, document them clearly.
+  expected_output: >
+    - Feature branch created and pushed
+    - Code implementation completed
+    - Pull request created with comprehensive description
+    - Task card updated with PR link
+    - Status report on implementation
+  agent: mid_developer
+
+code_review:
+  description: >
+    Review the pull request: {pr_url}
+
+    Repository: {repo_name}
+    PR Number: {pr_number}
+
+    Review the code for:
+    1. Correctness - Does it solve the problem?
+    2. Code quality - Is it clean, readable, and maintainable?
+    3. Best practices - Does it follow conventions and patterns?
+    4. Performance - Are there any obvious performance issues?
+    5. Security - Are there any security concerns?
+    6. Testing - Is it testable? Are there tests?
+    7. Documentation - Are complex parts documented?
+
+    Actions:
+    - If the code meets standards: Approve the PR with positive feedback
+    - If changes needed: Request changes with specific, constructive comments
+    - If minor suggestions: Approve with non-blocking comments
+
+    Be thorough but pragmatic. Help the developer grow through your feedback.
+  expected_output: >
+    - Detailed code review comments on the PR
+    - Overall assessment (approve/request changes/comment)
+    - Specific line comments where applicable
+    - Summary of what was good and what needs improvement
+    - Decision: approved/changes-requested
+  agent: senior_developer
+
+fix_pr_issues:
+  description: >
+    Address the code review feedback on PR: {pr_url}
+
+    Repository: {repo_name}
+    Branch: {branch_name}
+    Review comments: {review_comments}
+
+    Steps:
+    1. Checkout the feature branch
+    2. Review all comments from the senior developer
+    3. Make necessary changes to address each comment
+    4. Test your changes
+    5. Commit the fixes with clear messages referencing the feedback
+    6. Push the updates to the same branch
+    7. Reply to review comments explaining what you changed
+    8. Request re-review if needed
+
+    Make sure to address all requested changes thoughtfully.
+  expected_output: >
+    - All review comments addressed
+    - Code updated and pushed
+    - Responses to review comments
+    - Ready for re-review
+  agent: mid_developer
+
+testing_task:
+  description: >
+    Test the feature in PR: {pr_url}
+
+    Repository: {repo_name}
+    Branch: {branch_name}
+    Feature description: {feature_description}
+    Acceptance criteria: {acceptance_criteria}
+
+    Testing steps:
+    1. Clone/checkout the feature branch
+    2. Set up the development environment
+    3. Run the application
+    4. Test all aspects of the feature:
+       - Happy path scenarios
+       - Edge cases
+       - Error conditions
+       - User interface (if applicable)
+       - Browser testing (if web application)
+    5. Compare actual behavior with expected behavior
+    6. Document all findings
+
+    Create a detailed test report. If bugs found, create issues on GitHub with:
+    - Clear title
+    - Steps to reproduce
+    - Expected vs actual results
+    - Screenshots/logs if applicable
+    - Link to the PR
+  expected_output: >
+    - Comprehensive test report
+    - Pass/fail status for each acceptance criterion
+    - List of bugs found (if any) with GitHub issue links
+    - Screenshots or recordings of testing (if applicable)
+    - Overall recommendation: ready to merge / needs fixes
+  agent: tester
+
+pm_coordination:
+  description: >
+    Monitor project progress and coordinate team activities.
+
+    Current status: {project_status}
+    Active tasks: {active_tasks}
+    Blockers: {blockers}
+
+    Actions:
+    1. Review status of all active tasks in GitHub project
+    2. Check for any blockers or delays
+    3. Coordinate between team members if needed
+    4. Update task card statuses
+    5. Identify any questions that need user clarification
+    6. Prepare status update
+
+    If there are blocking issues that require user input, prepare clear questions.
+    Otherwise, keep the team moving forward.
+  expected_output: >
+    - Updated GitHub project board
+    - Status report on all active work
+    - List of completed items
+    - List of blockers requiring user input (if any)
+    - Next steps and priorities
+  agent: pm_agent
+
+merge_pr:
+  description: >
+    Merge the approved pull request: {pr_url}
+
+    Repository: {repo_name}
+    PR Number: {pr_number}
+    Target branch: {target_branch}
+
+    Pre-merge checklist:
+    - PR has been approved by senior developer
+    - All tests have passed
+    - No merge conflicts
+    - CI/CD checks passed (if applicable)
+
+    Actions:
+    1. Verify all checks are satisfied
+    2. Merge the PR using appropriate merge strategy (squash/merge/rebase based on team policy)
+    3. Delete the feature branch
+    4. Update the task card to "Done"
+    5. Post merge confirmation
+  expected_output: >
+    - PR merged successfully
+    - Feature branch deleted
+    - Task card moved to Done
+    - Merge confirmation with commit SHA
+  agent: senior_developer
