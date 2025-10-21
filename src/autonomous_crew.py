@@ -61,9 +61,14 @@ class AutonomousSoftwareHouse:
         console.print(f"Repository: [cyan]{self.repo_name}[/cyan]\n")
         
         self.running = True
+        self.shutdown_requested = False
         
-        # Initialize by getting tasks from GitHub
-        self._load_tasks_from_github()
+        # Try to restore previous state
+        if self._restore_state():
+            console.print("[green]✓ Restored previous session state[/green]\n")
+        else:
+            # Initialize by getting tasks from GitHub
+            self._load_tasks_from_github()
         
         # Start worker threads
         self._start_workers()
@@ -703,10 +708,19 @@ Please respond appropriately and take any necessary actions.
     def _run_with_live_display(self):
         """Run with live status display"""
         try:
+            # Show keyboard shortcuts
+            console.print("[dim]Press Ctrl+C to stop gracefully (state will be saved)[/dim]\n")
+            
+            last_save = time.time()
             with Live(self._generate_status_display(), refresh_per_second=1) as live:
                 while self.running:
                     live.update(self._generate_status_display())
                     time.sleep(2)
+                    
+                    # Auto-save state every minute
+                    if time.time() - last_save >= 60:
+                        self._save_state()
+                        last_save = time.time()
                     
                     # Check if all work is done
                     if (self.task_queue.empty() and 
@@ -715,10 +729,11 @@ Please respond appropriately and take any necessary actions.
                         self.testing_queue.empty() and
                         all(v is None for v in self.active_tasks.values())):
                         console.print("\n[bold green]🎉 All tasks completed![/bold green]")
+                        self._save_state()  # Final save
                         break
                         
         except KeyboardInterrupt:
-            console.print("\n[yellow]Interrupted by user[/yellow]")
+            console.print("\n[yellow]⚠ Interrupted by user - shutting down gracefully...[/yellow]")
             self.stop()
     
     def _generate_status_display(self) -> Panel:
